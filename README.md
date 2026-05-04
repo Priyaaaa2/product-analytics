@@ -1,4 +1,4 @@
-# 📊 Project 1: Product Analytics + Experimentation Platform
+# 📊 Product Analytics + Experimentation Platform
 
 > **End-to-end product analytics system for a simulated e-commerce company — built as a portfolio flagship demonstrating real analyst skills: SQL, dbt, A/B testing, and Streamlit dashboards.**
 
