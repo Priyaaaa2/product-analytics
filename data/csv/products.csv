@@ -1,0 +1,31 @@
+product_id,name,category,price_gbp,cost_gbp,is_active
+2ab0756b-a9fa-490a-b2b3-be9176b45e85,Wireless Headphones,Electronics,101.45,32.2,1
+7db4c6aa-5b4a-46a1-86fd-ca01487dc7cb,Bluetooth Speaker,Electronics,116.95,36.9,1
+59292c6b-08fe-49d0-90d4-497403120135,Smart Watch,Electronics,121.25,60.31,1
+a82d168a-7457-4713-ac2b-225c5c764e53,USB-C Hub,Electronics,196.93,86.06,1
+0d46a03a-9aab-4dae-b4fb-6226184dba98,Laptop Stand,Electronics,32.34,11.38,1
+a750792f-be0c-438f-b9a6-6ecc1e7ad30d,Slim-Fit Jeans,Clothing,51.26,25.15,1
+82320294-95ed-46b0-a041-d03c52fa7a15,Cotton T-Shirt,Clothing,244.28,87.17,1
+c01249f1-dfd2-4b2f-8b42-f356b05ffc70,Puffer Jacket,Clothing,23.37,11.0,1
+9780e879-3d8f-4e28-b532-8fa3bbc75c90,Running Shorts,Clothing,14.59,6.72,1
+8f679fee-5594-4e9c-9f21-03f2c302c885,Wool Sweater,Clothing,197.66,82.95,1
+af91f2b1-8520-4356-b52b-9e1dc5e35d18,Air Fryer,Home & Kitchen,19.47,9.53,1
+38266ac4-3f06-4742-ab77-02fec841c642,Coffee Maker,Home & Kitchen,266.39,143.48,1
+442491a7-c967-4c9e-be2d-c88e74302b31,Knife Set,Home & Kitchen,45.45,17.26,1
+660621a5-0fc3-42ee-ac20-fbb5c8f2e8d9,Blender,Home & Kitchen,113.41,52.01,1
+069c96fa-a35f-457e-916c-3e217cb1427d,Instant Pot,Home & Kitchen,115.66,49.45,1
+ad7318e3-286c-4a87-aa7b-951e3dae7efe,Python for Data Analysis,Books,86.78,26.54,1
+a85905d8-e50e-434e-86f7-d62eaa04f86f,Atomic Habits,Books,202.41,81.72,1
+534881c1-261a-4b96-afa6-1a5e75169a3e,The Lean Startup,Books,26.49,9.27,1
+9c861aac-4897-4f2d-b425-fe434ba09901,Deep Work,Books,17.79,6.36,1
+dc9d26b6-e7d3-4af4-a9b5-d9534e1a0874,Zero to One,Books,141.68,54.88,1
+bd7ff122-7579-4e70-8038-89c22137fdae,Yoga Mat,Sports,29.93,15.58,1
+11f945f4-262f-4842-b36c-83c1a4507275,Resistance Bands,Sports,146.49,74.31,1
+d0503177-1516-45dc-bd75-043b305c6040,Foam Roller,Sports,116.03,39.23,1
+c55ac8a7-3b81-4f35-8759-97c11ce72f8a,Jump Rope,Sports,10.0,4.57,1
+3743270a-9424-4d39-b308-efd505624e8c,Pull-Up Bar,Sports,177.4,65.0,1
+4c5c611c-aaee-4023-91c1-544d851f0cd4,Face Serum,Beauty,109.81,43.61,1
+c2e74ac0-c514-4d8d-804b-da568add5cff,Moisturiser,Beauty,235.07,114.84,1
+4aa539e1-9f82-47ba-bfb5-d042ae242f6b,Eye Cream,Beauty,77.71,27.12,1
+9fda4a09-47df-4795-875e-09e1cb7fff68,Lip Balm,Beauty,252.24,100.43,1
+e35d4b80-90ef-4df6-918c-7aadce597fae,Sunscreen SPF50,Beauty,184.93,76.36,1
