@@ -1,4 +1,4 @@
-# 📊 Product Analytics + Experimentation Platform
+#  Product Analytics + Experimentation Platform
 
 > **End-to-end product analytics system for a simulated e-commerce company — built as a portfolio flagship demonstrating real analyst skills: SQL, dbt, A/B testing, and Streamlit dashboards.**
 
@@ -8,7 +8,7 @@
 
 ---
 
-## 🎯 What This Project Demonstrates
+##  What This Project Demonstrates
 
 | Skill | Implementation |
 |-------|---------------|
@@ -21,7 +21,7 @@
 
 ---
 
-## 🏗️ Architecture
+##  Architecture
 
 ```
 Raw Events (SQLite)
@@ -45,7 +45,7 @@ Raw Events (SQLite)
 
 ---
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 project1-product-analytics/
@@ -81,7 +81,7 @@ project1-product-analytics/
 
 ---
 
-## 🚀 Quick Start
+##  Quick Start
 
 ```bash
 # 1. Install dependencies
@@ -99,7 +99,7 @@ python notebooks/ab_testing.py
 
 ---
 
-## 📊 Dataset Overview
+##  Dataset Overview
 
 | Table | Rows | Description |
 |-------|------|-------------|
@@ -112,7 +112,7 @@ python notebooks/ab_testing.py
 
 ---
 
-## 🧪 A/B Test Results
+##  A/B Test Results
 
 > **Hypothesis:** New checkout UI increases purchase conversion rate.
 
@@ -120,14 +120,14 @@ python notebooks/ab_testing.py
 |--------|---------|-----------|
 | Conversion Rate | 26.3% | 34.7% |
 | Relative Lift | — | **+31.6%** |
-| P-value | — | **< 0.0001** ✅ |
+| P-value | — | **< 0.0001**  |
 | Bayesian P(Treatment > Control) | — | **100%** |
 
-**📌 Recommendation:** Roll out to 100% of users → projected **+£595,876/year** revenue uplift.
+** Recommendation:** Roll out to 100% of users → projected **+£595,876/year** revenue uplift.
 
 ---
 
-## 📈 Dashboard Pages
+##  Dashboard Pages
 
 1. **Overview** — KPI cards, daily revenue, channel performance
 2. **Revenue** — Daily/monthly trends, MoM growth
@@ -138,6 +138,6 @@ python notebooks/ab_testing.py
 
 ---
 
-## 💼 Business Impact (Resume Bullet)
+##  Business Impact (Resume Bullet)
 
 > *"Built end-to-end product analytics platform with SQL, Python, and Streamlit. Designed A/B testing system that identified a 31.6% conversion rate improvement (p < 0.0001), projecting £595K in annual revenue uplift for a simulated e-commerce platform."*

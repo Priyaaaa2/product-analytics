@@ -143,7 +143,7 @@ Estimated engineering cost to productionise: £12,000 (3 sprints, 1 engineer).
 ## 8. Recommendations
 
 ### Immediate (0–2 weeks)
-✅ **Roll out new checkout UI to 100% of users**
+ **Roll out new checkout UI to 100% of users**
 
 ### Short-term (1–2 months)
 - A/B test express checkout (1-click buy) for returning users

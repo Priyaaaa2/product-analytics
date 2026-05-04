@@ -189,17 +189,17 @@ def save_all(users, products, events, orders, payments, ab_exp):
                      (orders,"orders"),(payments,"payments"),(ab_exp,"ab_experiment")]:
         df.to_sql(name, conn, if_exists="replace", index=False)
     conn.close()
-    print(f"  ✅  DB: {DB_PATH}")
+    print(f"    DB: {DB_PATH}")
 
 if __name__ == "__main__":
-    print("🚀 Generating e-commerce dataset …\n")
+    print(" Generating e-commerce dataset …\n")
     users    = generate_users()
     products = generate_products()
     orders, payments = generate_orders_payments(users, products)
     events   = generate_events(users, products, orders)
     ab_exp   = generate_ab_experiment(users, orders)
     save_all(users, products, events, orders, payments, ab_exp)
-    print(f"\n📊 Summary:")
+    print(f"\n Summary:")
     for df, name in [(users,"Users"),(products,"Products"),(events,"Events"),
                      (orders,"Orders"),(payments,"Payments"),(ab_exp,"AB rows")]:
         print(f"   {name:<12} {len(df):>7,}")
