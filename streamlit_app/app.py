@@ -17,7 +17,6 @@ DB_PATH = Path(__file__).parent.parent / "data" / "ecommerce.db"
 
 st.set_page_config(
     page_title="ShopMetrics | Product Analytics",
-    page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -25,32 +24,44 @@ st.set_page_config(
 # ── Styles ────────────────────────────────────────────────────────────────────
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
-.metric-card {
-    background: linear-gradient(135deg, #1e1e2e 0%, #2a2a3e 100%);
-    border: 1px solid #3a3a5c;
-    border-radius: 12px;
-    padding: 1.2rem 1.5rem;
-    text-align: center;
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+html, body, [class*="css"] { font-family: 'Outfit', sans-serif; }
+.stApp {
+    background-color: #eaf5f5;
 }
-.metric-card .value { font-size: 2rem; font-weight: 700; color: #a78bfa; }
-.metric-card .label { font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; }
-.metric-card .delta { font-size: 0.85rem; color: #34d399; margin-top: 4px; }
-section[data-testid="stSidebar"] { background: #0f0f1a; }
+.metric-card {
+    background: #ffffff;
+    border: none;
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    text-align: left;
+    margin-bottom: 1rem;
+}
+.metric-card .value { font-size: 1.8rem; font-weight: 600; color: #171717; margin-top: 10px; }
+.metric-card .label { font-size: 0.9rem; color: #64748b; font-weight: 500; }
+.metric-card .delta { font-size: 0.85rem; color: #10b981; font-weight: 600; margin-top: 4px; }
+section[data-testid="stSidebar"] { 
+    background: #ffffff; 
+    border-right: 1px solid #e2e8f0;
+}
 .stTabs [data-baseweb="tab"] { font-weight: 500; }
+[data-testid="stMetricValue"] { color: #171717; font-weight: 600; }
+[data-testid="stMetricLabel"] { color: #64748b; }
+h1, h2, h3 { color: #111111; font-weight: 500; }
 </style>
 """, unsafe_allow_html=True)
 
 COLORS = {
-    "primary": "#a78bfa", "secondary": "#34d399", "accent": "#f59e0b",
-    "danger": "#f87171", "bg": "#0f0f1a", "surface": "#1e1e2e",
+    "primary": "#22c55e", "secondary": "#eab308", "accent": "#10b981",
+    "danger": "#ef4444", "bg": "#eaf5f5", "surface": "#ffffff",
+    "dark": "#111111", "text": "#171717"
 }
 PLOTLY_LAYOUT = dict(
     paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-    font=dict(family="Inter", color="#e2e8f0"),
-    xaxis=dict(gridcolor="#2a2a3e", linecolor="#3a3a5c"),
-    yaxis=dict(gridcolor="#2a2a3e", linecolor="#3a3a5c"),
+    font=dict(family="Outfit", color="#111111"),
+    xaxis=dict(gridcolor="#f1f5f9", linecolor="#cbd5e1", zerolinecolor="#cbd5e1", showgrid=False),
+    yaxis=dict(gridcolor="#f1f5f9", linecolor="#cbd5e1", zerolinecolor="#cbd5e1"),
     margin=dict(l=10, r=10, t=40, b=10),
 )
 
@@ -63,19 +74,24 @@ def load(query: str) -> pd.DataFrame:
     return df
 
 def get_kpis():
-    return load("""
-        SELECT
-            (SELECT COUNT(*) FROM users) AS total_users,
-            (SELECT ROUND(SUM(total_gbp),2) FROM orders WHERE status='completed') AS total_revenue,
-            (SELECT COUNT(*) FROM orders WHERE status='completed') AS total_orders,
-            (SELECT ROUND(AVG(total_gbp),2) FROM orders WHERE status='completed') AS avg_order_value,
-            (SELECT ROUND(100.0*COUNT(DISTINCT CASE WHEN event_type='purchase' THEN user_id END)
-                /COUNT(DISTINCT user_id),2) FROM events) AS overall_conversion,
-            (SELECT ROUND(100.0*SUM(is_churned)/COUNT(*) FROM (
-                SELECT user_id,
-                    CASE WHEN JULIANDAY('now')-JULIANDAY(MAX(created_at))>30 THEN 1 ELSE 0 END AS is_churned
-                FROM events GROUP BY user_id)) AS churn_rate
-    """)
+    conn = sqlite3.connect(DB_PATH)
+    r = {}
+    r["total_users"]        = pd.read_sql("SELECT COUNT(*) AS v FROM users", conn).iloc[0,0]
+    r["total_revenue"]      = pd.read_sql("SELECT ROUND(SUM(total_gbp),2) AS v FROM orders WHERE status='completed'", conn).iloc[0,0]
+    r["total_orders"]       = pd.read_sql("SELECT COUNT(*) AS v FROM orders WHERE status='completed'", conn).iloc[0,0]
+    r["avg_order_value"]    = pd.read_sql("SELECT ROUND(AVG(total_gbp),2) AS v FROM orders WHERE status='completed'", conn).iloc[0,0]
+    r["overall_conversion"] = pd.read_sql(
+        "SELECT ROUND(100.0*COUNT(DISTINCT CASE WHEN event_type='purchase' THEN user_id END)/COUNT(DISTINCT user_id),2) AS v FROM events", conn
+    ).iloc[0,0]
+    churn_df = pd.read_sql(
+        "SELECT user_id, MAX(created_at) AS last_seen FROM events GROUP BY user_id", conn
+    )
+    churn_df["is_churned"] = (
+        (pd.Timestamp.now() - pd.to_datetime(churn_df["last_seen"])).dt.days > 30
+    ).astype(int)
+    r["churn_rate"] = round(churn_df["is_churned"].mean() * 100, 1)
+    conn.close()
+    return pd.DataFrame([r])
 
 def get_daily_revenue():
     return load("""
@@ -167,12 +183,12 @@ def get_rfm_segments():
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("## 📊 ShopMetrics")
+    st.markdown("## ShopMetrics")
     st.markdown("*Product Analytics Platform*")
     st.divider()
     page = st.radio("Navigation", [
-        "🏠 Overview", "📈 Revenue", "🔁 Retention",
-        "🛒 Funnel", "🧪 A/B Testing", "👥 User Segments"
+        "Overview", "Revenue", "Retention",
+        "Funnel", "A/B Testing", "User Segments"
     ])
     st.divider()
     st.caption("Data: Simulated 6-month e-commerce\n180 days | 5,000 users")
@@ -180,8 +196,8 @@ with st.sidebar:
 page_name = page.split(" ", 1)[1]
 
 # ── Overview ──────────────────────────────────────────────────────────────────
-if page_name == "Overview":
-    st.title("📊 Product Analytics Dashboard")
+if page_name == "Overview" or page == "Overview":
+    st.title("Product Analytics Dashboard")
     st.markdown("*E-commerce metrics platform — 6 months of data*")
 
     kpis = get_kpis().iloc[0]
@@ -206,46 +222,46 @@ if page_name == "Overview":
     c1, c2 = st.columns(2)
 
     with c1:
-        st.subheader("📅 Daily Revenue")
+        st.subheader("Daily Revenue")
         rev = get_daily_revenue()
         rev["date"] = pd.to_datetime(rev["date"])
         fig = px.area(rev, x="date", y="revenue", title="Daily Revenue (£)",
                       color_discrete_sequence=[COLORS["primary"]])
         fig.update_layout(**PLOTLY_LAYOUT)
-        fig.update_traces(fillcolor="rgba(167,139,250,0.15)")
+        fig.update_traces(fillcolor="rgba(34,197,94,0.15)")
         st.plotly_chart(fig, use_container_width=True)
 
     with c2:
-        st.subheader("🔁 Acquisition Channel Revenue")
+        st.subheader("Acquisition Channel Revenue")
         ch = get_channel_revenue()
         fig = px.bar(ch, x="revenue", y="acquisition_channel", orientation="h",
-                     color="revenue", color_continuous_scale=["#4f46e5","#a78bfa","#34d399"])
+                     color="revenue", color_continuous_scale=["#eab308","#22c55e","#10b981"])
         fig.update_layout(**PLOTLY_LAYOUT)
         st.plotly_chart(fig, use_container_width=True)
 
     c3, c4 = st.columns(2)
     with c3:
-        st.subheader("🛍️ Revenue by Category")
+        st.subheader("Revenue by Category")
         cat = get_category_revenue()
         fig = px.pie(cat, values="revenue", names="category",
-                     color_discrete_sequence=px.colors.sequential.Purples_r,
+                     color_discrete_sequence=["#22c55e", "#eab308", "#10b981", "#d9f99d", "#4ade80", "#111111"],
                      hole=0.45)
         fig.update_layout(**PLOTLY_LAYOUT)
         st.plotly_chart(fig, use_container_width=True)
 
     with c4:
-        st.subheader("👥 User Segments (RFM)")
+        st.subheader("User Segments (RFM)")
         rfm = get_rfm_segments()
         fig = px.bar(rfm, x="segment", y="users", color="revenue",
-                     color_continuous_scale="Viridis",
+                     color_continuous_scale=["#eab308","#22c55e"],
                      labels={"users": "Users", "segment": "Segment"})
         fig.update_layout(**PLOTLY_LAYOUT)
         st.plotly_chart(fig, use_container_width=True)
 
 
 # ── Revenue ───────────────────────────────────────────────────────────────────
-elif page_name == "Revenue":
-    st.title("📈 Revenue Analysis")
+elif page_name == "Revenue" or page == "Revenue":
+    st.title("Revenue Analysis")
 
     rev = get_daily_revenue()
     rev["date"] = pd.to_datetime(rev["date"])
@@ -279,7 +295,7 @@ elif page_name == "Revenue":
         fig.update_layout(**PLOTLY_LAYOUT)
         st.plotly_chart(fig, use_container_width=True)
 
-    st.subheader("📋 Monthly Revenue Table")
+    st.subheader("Monthly Revenue Table")
     monthly["revenue"] = monthly["revenue"].map("£{:,.2f}".format)
     monthly["mom_pct"] = monthly["mom_pct"].map(lambda x: f"{x:+.1f}%" if pd.notna(x) else "—")
     st.dataframe(monthly.rename(columns={"month":"Month","revenue":"Revenue",
@@ -288,8 +304,8 @@ elif page_name == "Revenue":
 
 
 # ── Retention ─────────────────────────────────────────────────────────────────
-elif page_name == "Retention":
-    st.title("🔁 Cohort Retention Analysis")
+elif page_name == "Retention" or page == "Retention":
+    st.title("Cohort Retention Analysis")
     st.markdown("*Track how many users return each month after signing up.*")
 
     ret = get_retention()
@@ -298,16 +314,16 @@ elif page_name == "Retention":
         pivot.index = pivot.index.str[:7]
 
         fig = px.imshow(pivot, text_auto=".1f",
-                        color_continuous_scale=["#0f0f1a","#4f46e5","#a78bfa","#34d399"],
+                        color_continuous_scale=["#eaf5f5","#d9f99d","#22c55e","#111111"],
                         labels=dict(x="Month After Signup", y="Cohort", color="Retention %"),
                         title="Cohort Retention Heatmap (%)")
         fig.update_layout(**PLOTLY_LAYOUT)
         st.plotly_chart(fig, use_container_width=True)
 
-        st.subheader("📊 Retention Curves by Cohort")
+        st.subheader("Retention Curves by Cohort")
         fig2 = px.line(ret, x="period", y="retention_pct", color="cohort_month",
                        labels={"period": "Month After Signup", "retention_pct": "Retention %"},
-                       color_discrete_sequence=px.colors.sequential.Purples_r)
+                       color_discrete_sequence=["#22c55e", "#eab308", "#10b981", "#d9f99d", "#4ade80", "#111111"])
         fig2.update_layout(**PLOTLY_LAYOUT)
         st.plotly_chart(fig2, use_container_width=True)
 
@@ -318,8 +334,8 @@ elif page_name == "Retention":
 
 
 # ── Funnel ────────────────────────────────────────────────────────────────────
-elif page_name == "Funnel":
-    st.title("🛒 Conversion Funnel")
+elif page_name == "Funnel" or page == "Funnel":
+    st.title("Conversion Funnel")
 
     funnel = get_funnel()
     FUNNEL_ORDER = ["page_view","product_view","add_to_cart","checkout_start","purchase"]
@@ -331,8 +347,8 @@ elif page_name == "Funnel":
     fig = go.Figure(go.Funnel(
         y=funnel["label"], x=funnel["users"],
         textinfo="value+percent previous",
-        marker=dict(color=["#4f46e5","#6d67e4","#a78bfa","#c4b5fd","#34d399"]),
-        connector=dict(line=dict(color="#3a3a5c", width=2))
+        marker=dict(color=["#111111", "#10b981", "#22c55e", "#4ade80", "#eab308"]),
+        connector=dict(line=dict(color="#e2e8f0", width=2))
     ))
     fig.update_layout(title="User Conversion Funnel", **PLOTLY_LAYOUT, height=450)
     st.plotly_chart(fig, use_container_width=True)
@@ -353,8 +369,8 @@ elif page_name == "Funnel":
 
 
 # ── A/B Testing ───────────────────────────────────────────────────────────────
-elif page_name == "A/B Testing":
-    st.title("🧪 A/B Testing — Checkout Redesign")
+elif page_name == "A/B Testing" or page == "A/B Testing":
+    st.title("A/B Testing — Checkout Redesign")
     st.markdown("""
     **Hypothesis:** The new checkout UI (treatment) increases purchase conversion  
     vs the control group (old UI).
@@ -382,7 +398,7 @@ elif page_name == "A/B Testing":
     c1,c2,c3,c4 = st.columns(4)
     c1.metric("Control CVR",   f"{p_c*100:.2f}%")
     c2.metric("Treatment CVR", f"{p_t*100:.2f}%", f"+{lift:.1f}% lift")
-    c3.metric("P-value",       f"{p_val:.4f}", "✅ Significant" if p_val<0.05 else "❌ Not sig.")
+    c3.metric("P-value",       f"{p_val:.4f}", "Significant" if p_val<0.05 else "Not sig.")
     c4.metric("Z-statistic",   f"{z:.3f}")
 
     st.markdown("---")
@@ -397,7 +413,7 @@ elif page_name == "A/B Testing":
                       **PLOTLY_LAYOUT, height=350)
     st.plotly_chart(fig, use_container_width=True)
 
-    st.subheader("📏 95% Confidence Interval for Lift")
+    st.subheader("95% Confidence Interval for Lift")
     fig2 = go.Figure()
     fig2.add_trace(go.Scatter(
         x=[(p_t-p_c)*100], y=["Lift"], mode="markers",
@@ -414,7 +430,7 @@ elif page_name == "A/B Testing":
     st.plotly_chart(fig2, use_container_width=True)
 
     # Bayesian
-    st.subheader("🎲 Bayesian Posterior Distribution")
+    st.subheader("Bayesian Posterior Distribution")
     n_samples = 50_000
     alpha_c = 1 + conv_c; beta_c = 1 + (n_c - conv_c)
     alpha_t = 1 + conv_t; beta_t = 1 + (n_t - conv_t)
@@ -429,23 +445,23 @@ elif page_name == "A/B Testing":
                               y=beta_dist.pdf(x_range, alpha_c, beta_c),
                               fill="tozeroy", name="Control",
                               line=dict(color=COLORS["primary"]),
-                              fillcolor="rgba(167,139,250,0.25)"))
+                              fillcolor="rgba(34,197,94,0.25)"))
     fig3.add_trace(go.Scatter(x=x_range,
                               y=beta_dist.pdf(x_range, alpha_t, beta_t),
                               fill="tozeroy", name="Treatment",
                               line=dict(color=COLORS["secondary"]),
-                              fillcolor="rgba(52,211,153,0.25)"))
+                              fillcolor="rgba(234,179,8,0.25)"))
     fig3.update_layout(title=f"Posterior Distributions — P(Treatment > Control) = {prob_better*100:.1f}%",
                        xaxis_title="Conversion Rate", yaxis_title="Density", **PLOTLY_LAYOUT)
     st.plotly_chart(fig3, use_container_width=True)
 
     # Revenue impact
-    st.subheader("💰 Projected Business Impact")
+    st.subheader("Projected Business Impact")
     monthly_checkouts = st.slider("Monthly checkout starts", 1000, 20000, 8000, 500)
     aov = st.slider("Avg Order Value (£)", 20, 200, 75)
     extra = (p_t - p_c) * monthly_checkouts * aov
     st.success(f"""
-    🚀 **Rolling out the new checkout UI is projected to generate:**
+    **Rolling out the new checkout UI is projected to generate:**
     - **+£{extra:,.0f}/month** in additional revenue
     - **+£{extra*12:,.0f}/year**
     - Based on **{(p_t-p_c)*monthly_checkouts:.0f} extra conversions/month**
@@ -453,14 +469,14 @@ elif page_name == "A/B Testing":
 
 
 # ── User Segments ─────────────────────────────────────────────────────────────
-elif page_name == "User Segments":
-    st.title("👥 User Segmentation (RFM)")
+elif page_name == "User Segments" or page == "User Segments":
+    st.title("User Segmentation (RFM)")
     st.markdown("*Recency · Frequency · Monetary — classic e-commerce segmentation.*")
 
     rfm = get_rfm_segments()
 
     fig = px.treemap(rfm, path=["segment"], values="users",
-                     color="revenue", color_continuous_scale="Purples",
+                     color="revenue", color_continuous_scale=["#eaf5f5","#d9f99d","#22c55e","#111111"],
                      title="User Segments by Size & Revenue")
     fig.update_layout(**PLOTLY_LAYOUT)
     st.plotly_chart(fig, use_container_width=True)
@@ -468,16 +484,16 @@ elif page_name == "User Segments":
     c1, c2 = st.columns(2)
     with c1:
         fig2 = px.bar(rfm, x="segment", y="revenue", title="Revenue by Segment (£)",
-                      color="revenue", color_continuous_scale="Viridis")
+                      color="revenue", color_continuous_scale=["#eab308","#22c55e"])
         fig2.update_layout(**PLOTLY_LAYOUT)
         st.plotly_chart(fig2, use_container_width=True)
     with c2:
         fig3 = px.pie(rfm, values="users", names="segment", title="User Distribution",
-                      hole=0.4, color_discrete_sequence=px.colors.sequential.Purples_r)
+                      hole=0.4, color_discrete_sequence=["#22c55e", "#eab308", "#10b981", "#d9f99d", "#4ade80", "#111111"])
         fig3.update_layout(**PLOTLY_LAYOUT)
         st.plotly_chart(fig3, use_container_width=True)
 
-    st.subheader("📋 Segment Summary")
+    st.subheader("Segment Summary")
     rfm["revenue_fmt"] = rfm["revenue"].map("£{:,.2f}".format)
     rfm["revenue_share"] = (rfm["revenue"]/rfm["revenue"].sum()*100).map("{:.1f}%".format)
     st.dataframe(rfm[["segment","users","revenue_fmt","revenue_share"]].rename(columns={
@@ -486,8 +502,8 @@ elif page_name == "User Segments":
 
     st.info("""
     **Recommended Actions:**
-    - 🏆 **Champions** → VIP loyalty programme, early access
-    - ⚠️ **At Risk** → Win-back email campaign with 15% discount
-    - 💀 **Lost** → Last-chance offer or sunset
-    - 🌱 **New Customers** → Onboarding email sequence
+    - **Champions** → VIP loyalty programme, early access
+    - **At Risk** → Win-back email campaign with 15% discount
+    - **Lost** → Last-chance offer or sunset
+    - **New Customers** → Onboarding email sequence
     """)
